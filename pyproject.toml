@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amd-inference-harness"
+version = "0.1.0"
+description = "Local inference admission control and benchmarks for AMD Strix Halo"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.12,<4"]
+
+[project.scripts]
+amd-harness = "amd_harness.gateway:main"
+amd-harness-bench = "amd_harness.bench:main"
+amd-harness-profile = "amd_harness.profile:main"
+
+[tool.setuptools.packages.find]
+include = ["amd_harness*"]

@@ -1,0 +1,102 @@
+[
+  {
+    "prompt_tokens": 0,
+    "generated_tokens": 32,
+    "fastest_observed_ubatch": 128,
+    "measurements": [
+      {
+        "ubatch": 128,
+        "tokens_per_s": 141.585955,
+        "stddev_tokens_per_s": 5.000864,
+        "samples": 5
+      },
+      {
+        "ubatch": 64,
+        "tokens_per_s": 140.859363,
+        "stddev_tokens_per_s": 5.845474,
+        "samples": 5
+      },
+      {
+        "ubatch": 32,
+        "tokens_per_s": 98.90463,
+        "stddev_tokens_per_s": 14.514213,
+        "samples": 5
+      }
+    ]
+  },
+  {
+    "prompt_tokens": 128,
+    "generated_tokens": 0,
+    "fastest_observed_ubatch": 128,
+    "measurements": [
+      {
+        "ubatch": 128,
+        "tokens_per_s": 443.957502,
+        "stddev_tokens_per_s": 10.399389,
+        "samples": 5
+      },
+      {
+        "ubatch": 64,
+        "tokens_per_s": 425.631931,
+        "stddev_tokens_per_s": 3.761284,
+        "samples": 5
+      },
+      {
+        "ubatch": 32,
+        "tokens_per_s": 252.384891,
+        "stddev_tokens_per_s": 2.805904,
+        "samples": 5
+      }
+    ]
+  },
+  {
+    "prompt_tokens": 128,
+    "generated_tokens": 32,
+    "fastest_observed_ubatch": 128,
+    "measurements": [
+      {
+        "ubatch": 128,
+        "tokens_per_s": 295.143386,
+        "stddev_tokens_per_s": 8.244256,
+        "samples": 5
+      },
+      {
+        "ubatch": 32,
+        "tokens_per_s": 284.308272,
+        "stddev_tokens_per_s": 6.793962,
+        "samples": 5
+      },
+      {
+        "ubatch": 64,
+        "tokens_per_s": 284.006035,
+        "stddev_tokens_per_s": 8.025996,
+        "samples": 5
+      }
+    ]
+  },
+  {
+    "prompt_tokens": 256,
+    "generated_tokens": 0,
+    "fastest_observed_ubatch": 128,
+    "measurements": [
+      {
+        "ubatch": 128,
+        "tokens_per_s": 428.548526,
+        "stddev_tokens_per_s": 15.269854,
+        "samples": 5
+      },
+      {
+        "ubatch": 64,
+        "tokens_per_s": 404.123491,
+        "stddev_tokens_per_s": 11.198633,
+        "samples": 5
+      },
+      {
+        "ubatch": 32,
+        "tokens_per_s": 233.702121,
+        "stddev_tokens_per_s": 1.271881,
+        "samples": 5
+      }
+    ]
+  }
+]

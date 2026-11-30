@@ -71,6 +71,10 @@ async def serve(args):
                    "--port", str(backend_port), "--device", args.device,
                    "-ngl", "0" if args.device == "none" else "999",
                    "-np", str(args.slots), "-c", str(args.context), "--no-cache-prompt"]
+        if args.ubatch:
+            command += ["-ub", str(args.ubatch)]
+        if args.batch_size:
+            command += ["-b", str(args.batch_size)]
         if args.threads:
             command += ["--threads", str(args.threads)]
         engine = await asyncio.create_subprocess_exec(*command)
@@ -114,12 +118,18 @@ def main():
     parser.add_argument("--device", required=True, help="name from --list-devices, or none for CPU")
     parser.add_argument("--slots", type=int, default=1)
     parser.add_argument("--context", type=int, default=2048, help="total context tokens")
+    parser.add_argument("--batch-size", type=int, help="logical batch size")
+    parser.add_argument("--ubatch", type=int, help="physical microbatch size")
     parser.add_argument("--threads", type=int)
     parser.add_argument("--port", type=int, default=8081)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--prompt", default="What is the capital of France? Answer in one word.")
     parser.add_argument("--check", action="store_true", help="exit after one verified response")
     args = parser.parse_args()
+    if args.batch_size is not None and args.batch_size < 1:
+        parser.error("batch-size must be positive")
+    if args.ubatch is not None and not 1 <= args.ubatch <= (args.batch_size or 2048):
+        parser.error("microbatch must fit in the logical batch")
     if not args.model.is_file() or min(args.slots, args.context, args.timeout) < 1:
         parser.error("provide a readable GGUF file and positive slot, context and timeout values")
     if not 1 <= args.port <= 65535 or (args.threads is not None and args.threads < 1):

@@ -1,0 +1,53 @@
+{
+  "started_at_utc": "2026-11-30T07:40:32.811674+00:00",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.57",
+  "arch": "x86_64",
+  "model_files": [
+    {
+      "name": "smol.gguf",
+      "size_bytes": 105454432,
+      "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"
+    }
+  ],
+  "command": [
+    "/tmp/catur-infer/llama-b12800/llama-bench",
+    "-m",
+    "/tmp/catur-infer/smol.gguf",
+    "--device",
+    "none",
+    "-ngl",
+    "0",
+    "-b",
+    "256",
+    "-t",
+    "2",
+    "-ub",
+    "32,64,128",
+    "-p",
+    "128,256",
+    "-n",
+    "32",
+    "-pg",
+    "128,32",
+    "-r",
+    "5",
+    "-o",
+    "json"
+  ],
+  "before": {
+    "host_memory": {
+      "available_mib": 8647.29296875,
+      "psi_some_avg10": null
+    },
+    "amdgpu": []
+  },
+  "exit_code": 0,
+  "after": {
+    "host_memory": {
+      "available_mib": 8637.8984375,
+      "psi_some_avg10": null
+    },
+    "amdgpu": []
+  }
+}

@@ -110,6 +110,28 @@ amd-harness-profile \
 
 Ulangi dengan binary HIP, nama device HIP yang terdeteksi, dan folder keluaran baru. Profil menyimpan hasil mentah prefill 512/2.048/8.192 token, decode 128 token, dan satu run gabungan. Ia juga menyimpan daftar device, argumen, kernel, data memori AMDGPU yang tersedia, dan checksum opsional. Angka GTT dan VRAM di Strix Halo mengacu pada alokasi dalam RAM yang sama. Hindari menjumlahkannya sebagai kapasitas fisik.
 
+### Tuning microbatch dan profiling HIP
+
+Materi publik ROCm Certified Associate membahas setup ROCm, arsitektur Instinct, pustaka AI, porting CUDA ke HIP, dan profiling. Pada Strix Halo, mulai dengan memverifikasi device yang akan menjalankan model, lalu ukur durasi kernel dan salinan memori untuk workload yang sama. Arsitektur memori terpadu Radeon membuat angka bandwidth atau occupancy dari lab Instinct perlu diukur lagi pada mesin ini. Pustaka GPU dan port HIP sudah tersedia lewat build llama.cpp. [Kurikulum AMD](https://developer.amd.com/rocm-certified/) dan [panduan tracing AMD](https://rocm.docs.amd.com/projects/rocprofiler-sdk/en/docs-7.14.0/how-to/using-rocprofv3.html)
+
+Gunakan nama dari `llama-bench --list-devices`. Contoh berikut menguji tiga ukuran microbatch fisik dengan batch logis 512. Satu GGUF, satu binary, dan lima pengulangan dipakai untuk setiap kombinasi.
+
+```sh
+amd-harness-profile --bin /path/to/build-hip/bin/llama-bench \
+  --model /path/to/model.gguf --device ROCm0 --model-sha256 \
+  --batch-size 512 --ubatch 128,256,512 --repetitions 5 \
+  --hip-trace 256 --out results/hip-sweep
+```
+
+- `devices.txt`, `metadata.json`, serta output `rocminfo` dan `hipconfig --version` bila tersedia, merekam lingkungan yang dipakai.
+- `comparison.json` mengurutkan token/detik untuk setiap panjang prefill, decode, dan beban gabungan. Lihat juga simpangan baku dan sampel mentah di `bench.json`. Ulangi kandidat yang selisihnya kecil dengan urutan dibalik.
+- `--hip-trace 256` menjalankan ulang dua proses dengan rocprofv3, satu untuk prefill terpanjang dan satu untuk decode. Masing-masing mencakup startup dan warmup proses. File `prefill/summary.json` dan `decode/summary.json` mengurutkan kernel serta arah transfer menurut akumulasi waktu. Dispatch pada antrean berbeda bisa tumpang tindih. Gunakan durasi ini untuk memilih operasi yang perlu diperiksa.
+- Hapus `--hip-trace 256` untuk mengukur throughput saja, termasuk lewat Vulkan. Tracing membutuhkan rocprofv3 yang cocok dengan runtime dan device. Jika dispatch kosong, perintah berakhir dengan error dan menyimpan hasil benchmark serta log yang sudah terkumpul.
+
+Untuk uji HTTP, teruskan kandidat ke launcher, misalnya `amd-harness-run --server /path/to/build-hip/bin/llama-server --model /path/to/model.gguf --device ROCm0 --batch-size 512 --ubatch 256`. Gunakan replay di bawah untuk melihat dampaknya pada TTFT dan request sukses.
+
+Contoh yang sudah dijalankan menggunakan SmolLM2 pada CPU, 2 thread, batch logis 256, dan microbatch 32, 64, 128. Ada 12 kombinasi dan 5 pengulangan per kombinasi. [Hasil mentah](benchmarks/microbatch-cpu/bench.json) dan [perbandingan](benchmarks/microbatch-cpu/comparison.json).
+
 ### Ukur request melalui HTTP
 
 Jalankan backend dengan pengaturan yang sama untuk semua mode gateway. Contoh berikut memakai empat slot dan 32.768 token konteks total. Periksa log startup untuk penempatan layer, device, dan konteks efektif tiap slot. Jalankan satu backend pada satu waktu agar bobot model dan buffer dari dua proses tidak ikut memengaruhi hasil.

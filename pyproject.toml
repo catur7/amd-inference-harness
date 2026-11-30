@@ -13,6 +13,7 @@ dependencies = ["aiohttp>=3.12,<4"]
 amd-harness = "amd_harness.gateway:main"
 amd-harness-bench = "amd_harness.bench:main"
 amd-harness-profile = "amd_harness.profile:main"
+amd-harness-run = "amd_harness.launch:main"
 
 [tool.setuptools.packages.find]
 include = ["amd_harness*"]

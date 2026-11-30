@@ -2,7 +2,42 @@
 
 Gateway lokal untuk `llama-server` dan alat ukur untuk AMD Strix Halo. Target awalnya GEEKOM A9 Mega dengan Ryzen AI Max+ 395 dan Radeon 8060S (`gfx1151`). Implementasi memakai Python async. Build HIP dan Vulkan tetap dikelola oleh llama.cpp.
 
-## Jalankan gateway
+## Coba satu respons sekarang
+
+Di Linux x86_64 (termasuk WSL2 x86_64), jalankan dari checkout repo. Dibutuhkan Python 3.11+ dengan venv/pip, curl, tar, sha256sum, dan flock.
+
+```sh
+bash scripts/demo.sh --check
+```
+
+Perintah ini mengunduh build CPU llama.cpp b12800 dan SmolLM2-135M-Instruct Q4_K_M (sekitar 130 MB total), memeriksa SHA-256, lalu mengirim satu prompt melalui gateway. Tes berhasil setelah menerima teks dari model dan penanda akhir stream. Proses backend dan gateway kemudian berhenti. Untuk mengirim pertanyaan sendiri dan tetap memakai API, jalankan contoh berikut.
+
+```sh
+bash scripts/demo.sh --prompt "Write one sentence about the ocean."
+```
+
+Gateway tersedia di `http://127.0.0.1:8081/v1` dengan model ID `local`. Ctrl+C menghentikan keduanya. Aset unduhan dipakai kembali pada peluncuran berikutnya. Build dan model demo tersedia di [rilis llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12800) dan [repositori GGUF SmolLM2](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/tree/09816acd5d99df7be770d85ea30822623dab342c).
+
+Untuk A9 Mega di Linux dengan driver Radeon Vulkan yang sudah terpasang, gunakan perintah berikut.
+
+```sh
+bash scripts/demo.sh --vulkan --check
+```
+
+Script mengambil build Vulkan b12800 dan memilih GPU AMD dari daftar device llama.cpp. Jika tidak ada Radeon yang terdeteksi, proses keluar dengan status gagal. Hilangkan `--check` untuk memakai API setelah tes.
+
+## Pakai GGUF dan backend AMD sendiri
+
+Setelah instalasi editable di bawah, pilih device dari `llama-server --list-devices`. Contoh ini menjalankan satu server Vulkan dan satu gateway. Ganti path binary, GGUF, dan nama device mengikuti instalasimu.
+
+```sh
+amd-harness-run --server /path/to/build-vulkan/bin/llama-server \
+  --model /path/to/model.gguf --device Vulkan0 --slots 2 --context 8192
+```
+
+Untuk HIP, berikan binary HIP dan nama device yang dilaporkan build tersebut. Gunakan `--check` untuk tes sekali jalan.
+
+## Jalankan gateway untuk backend yang sudah aktif
 
 Butuh Python 3.11+ dan `llama-server` yang sudah bisa melayani satu model.
 
@@ -102,7 +137,7 @@ amd-harness-bench --model local --target direct=http://127.0.0.1:8080 \
   --interactive-slo-ms 3000 --telemetry --out results/vulkan-moe-http.json
 ```
 
-Runner mengirim request sesuai jadwal yang ditentukan seed, walau request sebelumnya masih berjalan. Setiap target menerima campuran chat pendek dan ringkasan dokumen sintetis yang sama secara bergiliran. JSON menyimpan hash trace, hasil tiap request, dan sampel gateway per detik saat `--telemetry` aktif. TTFT dimulai saat request dikirim dan berakhir pada delta pertama yang membawa isi, reasoning, atau tool call. Waktu keluaran yang terlihat dan jeda antarchunk dilaporkan tersendiri. Kegagalan dipisah dari persentil request sukses dan tetap dihitung dalam denominator SLO.
+Runner mengirim request sesuai jadwal yang ditentukan seed, walau request sebelumnya masih berjalan. Setiap target menerima campuran chat pendek dan ringkasan dokumen sintetis yang sama secara bergiliran. JSON menyimpan hash trace, hasil tiap request, dan sampel gateway per detik saat `--telemetry` aktif. TTFT dimulai saat request dikirim dan berakhir pada delta pertama yang membawa isi, reasoning, atau tool call. Waktu keluaran yang terlihat dan jeda antarchunk dilaporkan tersendiri. Satu request gagal membuat CLI keluar dengan status 1 setelah menyimpan laporan. Kegagalan dipisah dari persentil request sukses dan tetap dihitung dalam denominator SLO.
 
 Ulangi dengan urutan target dibalik dan setidaknya tiga seed. Ukur saat host idle dan saat workload latar belakang yang sama aktif. Catat BIOS/UMA, kernel, driver, profil daya, commit llama.cpp, dan konfigurasi server. Pastikan trace telemetry menunjukkan tekanan yang dimaksud benar-benar terjadi. Nilai adaptive dari p95 TTFT, persentase interaktif yang memenuhi SLO, request sukses per detik, serta kegagalan batch. Baseline `priority` mengisolasi kontribusi sinyal memori dari kontribusi prioritas.
 
@@ -113,3 +148,5 @@ python -m unittest discover -v
 ```
 
 Tes menjalankan gateway dan backend HTTP simulasi. Pengukuran kinerja HIP/Vulkan memerlukan mesin AMD target.
+
+Pengujian end-to-end pada Debian 13 x86_64 memakai llama.cpp b12800 CPU, SmolLM2-135M-Instruct Q4_K_M, dua thread, dua slot, dan konteks total 16.384 token. Replay seed 42 menghasilkan empat respons lengkap melalui backend langsung dan empat melalui gateway adaptif. Sampel kecil ini memverifikasi jalur HTTP, streaming, dan pencatatan hasil. [Laporan mentah CPU](benchmarks/cpu-smoke.json)

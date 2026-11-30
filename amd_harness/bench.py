@@ -275,7 +275,7 @@ async def run(args) -> int:
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n")
-    return int(any(not data["summary"]["all"]["successful"] for data in report["targets"].values()))
+    return int(any(data["summary"]["all"]["failure_counts"] for data in report["targets"].values()))
 
 
 def target(value: str) -> tuple[str, str]:
